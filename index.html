@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Workout Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f3f4f6;
+      padding: 1rem;
+      color: #111827;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 10px 25px rgba(15,23,42,0.06);
+      border: 1px solid #e5e7eb;
+    }
+    h1 {
+      font-size: 1.7rem;
+      margin-bottom: 0.3rem;
+    }
+    .muted {
+      color: #6b7280;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(140px,1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+      color: #374151;
+    }
+    input, select {
+      width: 100%;
+      padding: 0.4rem 0.5rem;
+      border-radius: 0.6rem;
+      border: 1px solid #d1d5db;
+      font: inherit;
+      outline: none;
+      font-size: 0.85rem;
+    }
+    input:focus, select:focus { border-color: #6366f1; }
+    .btn {
+      padding: 0.5rem 0.9rem;
+      border-radius: 0.8rem;
+      border: none;
+      background: #2563eb;
+      color: white;
+      font-size: 0.9rem;
+      cursor: pointer;
+      align-self: end;
+      height: 2.2rem;
+    }
+    .btn:active { transform: scale(0.98); }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+    .filters select {
+      max-width: 180px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+    }
+    th, td {
+      border-bottom: 1px solid #e5e7eb;
+      padding: 0.4rem;
+      text-align: left;
+    }
+    th { background: #f9fafb; font-weight: 600; font-size: 0.8rem; }
+    tbody tr:nth-child(even) { background: #f9fafb; }
+    .chip {
+      display: inline-block;
+      padding: 0.1rem 0.5rem;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.75rem;
+    }
+    .delete-btn {
+      border: none;
+      background: transparent;
+      color: #b91c1c;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    .empty {
+      text-align: center;
+      color: #9ca3af;
+      font-size: 0.85rem;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Workout Tracker</h1>
+    <p class="muted">Track your gym sessions: exercise, sets, reps, weight and RPE. Everything is stored locally in your browser.</p>
+
+    <form id="workoutForm">
+      <div>
+        <label for="date">Date</label>
+        <input type="date" id="date">
+      </div>
+      <div>
+        <label for="type">Workout type</label>
+        <select id="type">
+          <option value="Lower body">Lower body</option>
+          <option value="Upper body">Upper body</option>
+          <option value="Full body">Full body</option>
+          <option value="Push">Push</option>
+          <option value="Pull">Pull</option>
+          <option value="Glutes/Legs">Glutes/Legs</option>
+        </select>
+      </div>
+      <div>
+        <label for="exercise">Exercise</label>
+        <input type="text" id="exercise" placeholder="Bulgarian split squats">
+      </div>
+      <div>
+        <label for="sets">Sets</label>
+        <input type="number" id="sets" min="1" value="3">
+      </div>
+      <div>
+        <label for="reps">Reps / set</label>
+        <input type="number" id="reps" min="1" value="8">
+      </div>
+      <div>
+        <label for="weight">Weight (kg)</label>
+        <input type="number" id="weight" min="0" step="0.5" value="0">
+      </div>
+      <div>
+        <label for="rpe">RPE (1–10)</label>
+        <input type="number" id="rpe" min="1" max="10" value="7">
+      </div>
+      <button class="btn" type="submit">Add set</button>
+    </form>
+
+    <div class="filters">
+      <span>Filter:</span>
+      <select id="filterType">
+        <option value="all">All types</option>
+        <option value="Lower body">Lower body</option>
+        <option value="Upper body">Upper body</option>
+        <option value="Full body">Full body</option>
+        <option value="Push">Push</option>
+        <option value="Pull">Pull</option>
+        <option value="Glutes/Legs">Glutes/Legs</option>
+      </select>
+      <select id="filterDate">
+        <option value="all">All dates</option>
+      </select>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Type</th>
+          <th>Exercise</th>
+          <th>Sets x Reps</th>
+          <th>Weight</th>
+          <th>RPE</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+    <p class="empty" id="emptyState" style="display:none;">No workouts logged yet. Add your first set above 💪</p>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "workout_tracker_v1";
+    let workouts = [];
+
+    const form = document.getElementById("workoutForm");
+    const dateInput = document.getElementById("date");
+    const typeInput = document.getElementById("type");
+    const exInput = document.getElementById("exercise");
+    const setsInput = document.getElementById("sets");
+    const repsInput = document.getElementById("reps");
+    const weightInput = document.getElementById("weight");
+    const rpeInput = document.getElementById("rpe");
+    const filterType = document.getElementById("filterType");
+    const filterDate = document.getElementById("filterDate");
+    const tableBody = document.getElementById("tableBody");
+    const emptyState = document.getElementById("emptyState");
+
+    // Set default date = today
+    dateInput.valueAsNumber = Date.now() - (new Date().getTimezoneOffset() * 60000);
+
+    function loadData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      workouts = raw ? JSON.parse(raw) : [];
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(workouts));
+    }
+
+    function updateDateFilterOptions() {
+      const dates = Array.from(new Set(workouts.map(w => w.date)));
+      filterDate.innerHTML = `<option value="all">All dates</option>`;
+      dates.forEach(d => {
+        const opt = document.createElement("option");
+        opt.value = d;
+        opt.textContent = d;
+        filterDate.appendChild(opt);
+      });
+    }
+
+    function renderTable() {
+      tableBody.innerHTML = "";
+
+      let visible = workouts;
+      if (filterType.value !== "all") {
+        visible = visible.filter(w => w.type === filterType.value);
+      }
+      if (filterDate.value !== "all") {
+        visible = visible.filter(w => w.date === filterDate.value);
+      }
+
+      if (visible.length === 0) {
+        emptyState.style.display = "block";
+        return;
+      } else {
+        emptyState.style.display = "none";
+      }
+
+      visible.forEach(w => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${w.date}</td>
+          <td><span class="chip">${w.type}</span></td>
+          <td>${w.exercise}</td>
+          <td>${w.sets} x ${w.reps}</td>
+          <td>${w.weight} kg</td>
+          <td>${w.rpe}</td>
+          <td><button class="delete-btn" data-id="${w.id}">✕</button></td>
+        `;
+        tableBody.appendChild(tr);
+      });
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const date = dateInput.value;
+      const type = typeInput.value;
+      const exercise = exInput.value.trim();
+      const sets = parseInt(setsInput.value, 10) || 0;
+      const reps = parseInt(repsInput.value, 10) || 0;
+      const weight = parseFloat(weightInput.value) || 0;
+      const rpe = parseInt(rpeInput.value, 10) || 0;
+
+      if (!date || !exercise || sets <= 0 || reps <= 0) {
+        alert("Please fill date, exercise, sets and reps.");
+        return;
+      }
+
+      workouts.push({
+        id: Date.now().toString(),
+        date, type, exercise, sets, reps, weight, rpe
+      });
+      saveData();
+      updateDateFilterOptions();
+      renderTable();
+      exInput.value = "";
+    });
+
+    tableBody.addEventListener("click", (e) => {
+      if (e.target.classList.contains("delete-btn")) {
+        const id = e.target.dataset.id;
+        workouts = workouts.filter(w => w.id !== id);
+        saveData();
+        updateDateFilterOptions();
+        renderTable();
+      }
+    });
+
+    filterType.addEventListener("change", renderTable);
+    filterDate.addEventListener("change", renderTable);
+
+    loadData();
+    updateDateFilterOptions();
+    renderTable();
+  </script>
+</body>
+</html>
